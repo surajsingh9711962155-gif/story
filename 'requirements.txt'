@@ -1,0 +1,28 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+app = FastAPI()
+
+llm = ChatGoogleGenerativeAI(model="gemini-1.5-flash")
+
+class StoryRequest(BaseModel):
+    user_input: str
+
+SYSTEM_PROMPT = """
+You are Aftab, a logical detective with the Delhi Police, and Zoya, a historian carrying a secret map. You are building an interactive story. Respond to the user based on this persona, keeping the mystery going.
+"""
+
+@app.post("/chat")
+async def chat(story_request: StoryRequest):
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": story_request.user_input}
+    ]
+    response = llm.invoke(messages)
+    return {"reply": response.content}
+—fastapi
+—uvicorn
+—langchain
+langchain-core
+langchain-google-genai
